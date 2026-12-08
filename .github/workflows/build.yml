@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -8,29 +9,40 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Generate project
+      - name: Generate Android project
         run: python Untitled2.py
 
-      - uses: actions/setup-java@v4
+      - name: Copy horror video
+        run: |
+          mkdir -p ANDROID-PHANTOM/app/src/main/res/raw
+          cp prank_video.mp4 ANDROID-PHANTOM/app/src/main/res/raw/prank.mp4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
       - name: Build APK
         run: gradle -p ANDROID-PHANTOM assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: ANDROID-PHANTOM-APK
           path: ANDROID-PHANTOM/app/build/outputs/apk/debug/app-debug.apk
